@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10345e">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>CHRIS X Platform Administration</title>
+    <link rel="stylesheet" href="/assets/css/styles.css">
+    <script src="/assets/js/super_admin.js" defer></script>
+</head>
+<body>
+    <div id="platformLoginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="logo-box">CX</div>
+            <h1>Platform Administration</h1>
+            <p>CHRIS X SCHOOL ATTENDANCE SYSTEM</p>
+            <form id="platformLoginForm">
+                <label for="platformUsername">Super Admin Username</label>
+                <input id="platformUsername" autocomplete="username" required>
+
+                <label for="platformPassword">Password</label>
+                <input id="platformPassword" type="password" autocomplete="current-password" required>
+
+                <button type="submit" class="btn primary">Sign In</button>
+            </form>
+            <a class="text-button" href="/">School Login</a>
+        </div>
+    </div>
+
+    <main id="platformAdminPanel" class="main-content hidden">
+        <div class="page-heading">
+            <div>
+                <h1>Platform Super Admin</h1>
+                <p>Create and manage school accounts.</p>
+            </div>
+            <button id="platformLogout" class="btn danger" type="button">Logout</button>
+        </div>
+
+        <section class="panel">
+            <h2>Create a School Account</h2>
+            <form id="createSchoolForm">
+                <label for="schoolName">School Name</label>
+                <input id="schoolName" required>
+
+                <label for="schoolSlug">School Identifier</label>
+                <input id="schoolSlug" required>
+
+                <label for="adminEmail">School Administrator Email</label>
+                <input id="adminEmail" type="email" autocomplete="email" required>
+
+                <label for="adminPassword">School Administrator Password (8+ characters)</label>
+                <input id="adminPassword" type="password" minlength="8" autocomplete="new-password" required>
+
+                <button type="submit" class="btn primary">Create School</button>
+            </form>
+            <p id="createSchoolMessage"></p>
+        </section>
+
+        <section class="panel">
+            <h2>Registered Schools</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>School</th>
+                            <th>Identifier</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody id="schoolsTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

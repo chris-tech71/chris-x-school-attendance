@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10345e"     >
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>
+        CHRIS X SCHOOL ATTENDANCE SYSTEM
+    </title>
+    <link rel="stylesheet" href="/assets/css/styles.css">
+    <script src="/assets/js/app.js" defer></script>
+</head>
+
+<body>
+
+    <!--LOGIN PAGE-->
+    <div id="loginPage" class="login-screen">
+        <div class="login-card">
+            <div class="logo-box">CX</div>
+            <h1>CHRIS X SCHOOL ATTENDANCE SYSTEM</h1>
+            <p>Smart Technology. Better Education</p>
+
+            <form id="loginForm">
+                <label for="schoolSlug">School identifier</label>
+                <input type="text" id="schoolSlug" autocomplete="organization" required>
+
+                <label for="email">Email Address</label>
+                <input type="email" id="email" autocomplete="email" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" autocomplete="current-password" required>
+
+                <label for="role">Login as</label>
+                <select id="role">
+                    <option value="Admin">Administrator</option>
+                    <option value="Teacher">Teacher</option>
+                </select>
+
+                <button type="submit" class="btn primary">Login</button>
+            </form>
+            <a class="text-button" href="/platform-admin">
+                Platform Administrator
+            </a>
+          <small>Powered by CHRIS X TECH SOLUTIONS</small>
+        </div>          
+        </div>
+<!--MAIN APPLICATION-->
+  <div id="app"class="hidden">
+
+    <!--HEADER-->
+<header class="header">
+    <button id="menuToggle" class="menu-button" type="button"
+        aria-label="Open main menu" aria-controls="sidebar" aria-expanded="false">
+        &#9776;
+    </button>
+    <div class="brand">
+      <div class="brand-logo">CX</div>
+      <div>
+        <strong>CHRIS X</strong>
+        <small>SCHOOL ATTENDANCE SYSTEM</small>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="userDisplay">Administrator</span>
+      <button id="logoutBtn" class="btn danger">Logout</button>
+      <button id="changePasswordBtn" class="btn secondary" type="button">
+        Change Password
+      </button>
+    </div>
+</header>
+
+<div class="layout">
+  <!--SIDEBAR-->  
+    <aside class="sidebar"id="sidebar">
+      <p class="nav-heading">MAIN MENU</p>
+
+  <button class="nav-link active" data-page="dashboard">
+    Dashboard
+  </button>
+
+  <button class="nav-link"data-page="attendance">
+    Attendance
+  </button>
+  <button class="nav-link"data-page="students">
+    Students
+  </button>
+  <button class="nav-link"data-page="classes">
+    Classes
+  </button>
+  <button class="nav-link"data-page="reports">
+    Reports
+  </button>
+  <button class="nav-link" data-page="academicSchedule">
+    Academic Schedule
+    <span id="unreadAnnouncementBadge" class="nav-badge hidden">0</span>
+  </button>
+
+  <div class="nav-group admin-only">
+    <button class="nav-link nav-parent" type="button" aria-expanded="false">
+      Administration <span class="nav-arrow">&#9662;</span>
+    </button>
+    <div class="nav-submenu" hidden>
+      <button class="nav-link sub-link" data-page="teachers">Teachers</button>
+      <button class="nav-link sub-link" data-page="studentApprovals">Student Approvals</button>
+      <button class="nav-link sub-link" data-page="studentPromotion">Student Promotion</button>
+      <button class="nav-link sub-link" data-page="studentRecords">Student Records</button>
+    </div>
+  </div>
+
+  <div class="nav-group admin-only">
+    <button class="nav-link nav-parent" type="button" aria-expanded="false">
+      Academic Management <span class="nav-arrow">&#9662;</span>
+    </button>
+    <div class="nav-submenu" hidden>
+      <button class="nav-link sub-link" data-page="gesCalendar">GES Academic Activities</button>
+      <button class="nav-link sub-link" data-page="announcements">Announcements</button>
+      <button class="nav-link sub-link" data-page="settings">Settings</button>
+    </div>
+  </div>
+
+    </aside>
+
+    <!--PAGE CONTENT-->
+    <main class="main-content">
+    
+      
+    <!--DASHBOARD-->
+    <section class="page active"id="dashboard">
+      <div class="page-heading">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Welcome To the The School Attendance System
+          </p>
+      </div>  
+      <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total Students</span>
+        <h2 id="totalStudents">0</h2>
+</div>
+<div class="stat-card">
+  <span>Marked Today</span>
+  <h2 id="markedToday">0</h2>
+</div>
+
+<div class="stat-card">
+  <span>Present Today</span>
+  <h2 id="presentToday">0</h2>
+</div>
+
+<div class="stat-card">
+  <span>Absent Today</span>
+  <h2 id="absentToday">0</h2>
+</div>
+<div class="stat-card">
+  <span>Current Term</span>
+  <h2 id="currentTerm">—</h2>
+</div>
+</div>
+
+<p id="todayDate"></p>
+
+<div id="unreadAnnouncementPrompt" class="announcement-prompt hidden">
+  <strong id="unreadAnnouncementPromptTitle">New announcement</strong>
+  <button type="button" id="openUnreadAnnouncementsBtn" class="btn primary">
+    View Announcement
+  </button>
+</div>
+
+<div class="panel">
+  <h2>Recently Added Students</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+        <th>Student ID</th>
+        <th>Name</th>
+        <th>Class</th>
+        </tr>
+      </thead>
+      <tbody id="recentStudents"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Class Overview</h2>
+  <div id="classOverview"></div>
+</div>
+
+<div class="panel admin-only" id="teacherAssignmentPanel">
+  <h2>Teacher Assignments</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Teacher</th>
+          <th>Assigned Class</th>
+          <th>Active Students</th>
+        </tr>
+      </thead>
+      <tbody id="teacherAssignmentTable"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+</section>
+
+<!--ATTENDANCE-->
+<section class="page" id="attendance">
+  <div class="page-heading">
+    <div>
+      <h1>Mark Attendance</h1>
+      <p>Record daily attendance for each class.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <div>
+        <label for="attendanceClass">Select Class</label>
+        <select id="attendanceClass"></select>
+      </div>
+      <div>
+        <label for="attendanceDate">Select Date</label>
+        <input type="date" id="attendanceDate">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Present</th>
+            <th>Absent</th>
+            <th>Late</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceTable"></tbody>
+      </table>
+    </div>
+
+    <button id="saveAttendance" class="btn primary">Save Attendance</button>
+  </div>
+</section>
+
+
+<!--STUDENTS-->
+<section class="page" id="students">
+  <div class="page-heading">
+    <div>
+      <h1>Students</h1>
+      <p>Register and manage students.</p>
+    </div>
+    <button id="addStudentBtn" class="btn primary">+ Add Student</button>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <div>
+        <label for="studentSearch">Search Student</label>
+        <input id="studentSearch" placeholder="Name or ID">
+      </div>
+      <div>
+        <label for="studentFilterClass">Filter by class</label>
+        <select id="studentFilterClass"></select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Assigned Teacher</th>
+            <th>Guardian</th>
+            <th>Phone</th>
+            <th>Admission</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel teacher-only" id="pendingStudentPortal">
+    <h2>Pending Student Requests</h2>
+    <p>These students are waiting for administrator approval.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Guardian</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="teacherPendingStudentsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="studentFormPanel" hidden>
+    <h2 id="studentFormTitle">Add Student</h2>
+
+    <form id="studentForm">
+      <input type="hidden" id="originalStudentId">
+
+      <label for="studentId">Student ID</label>
+      <input id="studentId" required>
+      <label for="studentName">Student Name</label>
+      <input id="studentName" required>
+      <label for="studentClass">Class</label>
+      <select id="studentClass" required></select>
+      <label for="studentAdmissionType">Admission Type</label>
+      <select id="studentAdmissionType" required>
+        <option value="Returning">Returning Student</option>
+        <option value="Fresher">New Fresher</option>
+      </select>
+      <label for="studentTeacher">Assigned Teacher</label>
+      <select id="studentTeacher" required disabled></select>
+      <label for="guardianName">Parent/Guardian</label>
+      <input id="guardianName">
+      <label for="guardianPhone">Guardian Phone</label>
+      <input id="guardianPhone" type="tel">
+      
+
+      <div class="button-row">
+        <button class="btn primary" type="submit">Save Student
+        </button>
+        <button class="btn secondary" type="button"
+        id="cancelStudentBtn">Cancel</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!--CLASSES-->
+<section class="page" id="classes">
+  <div class="page-heading">
+    <div>
+      <h1>Classes</h1>
+      <p>View the classes in the school.</p>                                            </p>
+    </div>
+  </div>
+  <div id="classesGrid" class="classes-grid"></div>
+</section>
+
+
+<!--TEACHERS-->
+<section class="page" id="teachers">
+  <div class="page-heading">
+    <div>
+      <h1>Teachers</h1>
+      <p>Manage Teacher information.</p>
+    </div>
+    <button id="addTeacherBtn" class="btn primary">
+      + Add teacher
+    </button>
+  </div>
+  <div class="panel">
+    <form id="teacherForm"hidden>
+      <label for="teacherName">Teacher Name</label>
+      <input id="teacherName" required>
+       <label for="teacherEmail">Email</label>
+      <input id="teacherEmail" required>
+       <label for="teacherPassword">Login Password (8+ characters)</label>
+      <input id="teacherPassword" type="password" minlength="8" autocomplete="new-password" required>
+       <label for="teacherClass">Assigned Class</label>
+      <select id="teacherClass"></select>
+       <label for="teacherPhone">Phone</label>
+      <input id="teacherPhone" type="tel">
+
+
+      <div class="button-row">
+        <button type="submit" class="btn primary">Save Teacher</button>
+        <button type="button" id="cancelTeacherBtn" class="btn secondary">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+     <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Class</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="teachersTable"></tbody>
+      </table>
+     </div>
+  </div>
+</section>
+
+<!--STUDENT APPROVALS (ADMIN ONLY)-->
+<section class="page" id="studentApprovals">
+  <div class="page-heading">
+    <div>
+      <h1>Student Approvals</h1>
+      <p>Review student registrations submitted by teachers.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Guardian</th>
+            <th>Phone</th>
+            <th>Assigned Teacher</th>
+            <th>Submitted By</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentApprovalsTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!--STUDENT PROMOTION (ADMIN ONLY)-->
+<section class="page" id="studentPromotion">
+  <div class="page-heading">
+    <div>
+      <h1>Student Promotion</h1>
+      <p>Students are promoted automatically at the end of Term 3. Manual promotion is an administrator override.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label for="promotionPeriod">Promotion Period</label>
+    <select id="promotionPeriod">
+      <option value="Term 1">End of Term 1</option>
+      <option value="Term 2">End of Term 2</option>
+      <option value="Term 3">End of Term 3</option>
+      <option value="Academic Year">End of Academic Year</option>
+    </select>
+
+    <div class="button-row" style="margin-top:15px">
+      <button id="promoteStudentsBtn" class="btn primary" type="button">
+        Review and Promote Students
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Promotion Preview</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Current Class</th>
+            <th>Next Class</th>
+          </tr>
+        </thead>
+        <tbody id="promotionPreviewTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!--STUDENT RECORDS (ADMIN ONLY)-->
+<section class="page" id="studentRecords">
+  <div class="page-heading">
+    <div>
+      <h1>Archived Student Records</h1>
+      <p>Restore or permanently delete students who stop attending.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Last Class</th>
+            <th>Archived Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="archivedStudentsTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!--REPORTS-->
+<section class="page" id="reports">
+  <div class="page-heading">
+    <div>
+      <h1>Attendance Reports</h1>
+      <p>Review saved attendance records.</p>
+    </div>
+    <button id="exportReport" class="btn primary">Export CSV</button>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <div>
+        <label for="reportClass">Class</label>
+        <select id="reportClass"></select>
+      </div>
+
+      <div>
+        <label for="reportDate">Date</label>
+        <input type="date" id="reportDate">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Class</th>
+            <th>Student ID</th>
+            <th>Student</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="reportsTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!--ACADEMIC SCHEDULE (ALL USERS)-->
+<section class="page" id="academicSchedule">
+  <div class="page-heading">
+    <div>
+      <h1>Academic Schedule</h1>
+      <p>GES and school activities for the current academic year.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Academic Year Activities</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Scope</th>
+            <th>Activity</th>
+            <th>Dates</th>
+            <th>GES Notes</th>
+          </tr>
+        </thead>
+        <tbody id="teacherActivitiesTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel teacher-only">
+    <h2>Announcements for Teachers</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Title</th>
+            <th>Announcement</th>
+          </tr>
+        </thead>
+        <tbody id="teacherAnnouncementsTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!--GES ACADEMIC ACTIVITIES (ADMIN ONLY)-->
+<section class="page" id="gesCalendar">
+  <div class="page-heading">
+    <div>
+      <h1>GES Academic Activities</h1>
+      <p>Enter the official GES activities for the academic year and each term.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <form id="academicActivityForm">
+      <input type="hidden" id="academicActivityId">
+
+      <label for="activityScope">Activity Scope</label>
+      <select id="activityScope" required>
+        <option value="Academic Year">Entire Academic Year</option>
+        <option value="Term 1">Term 1</option>
+        <option value="Term 2">Term 2</option>
+        <option value="Term 3">Term 3</option>
+      </select>
+
+      <label for="activityTitle">Activity</label>
+      <input id="activityTitle" required placeholder="Example: Reopening of schools">
+
+      <label for="activityStart">Start Date</label>
+      <input id="activityStart" type="date" required>
+
+      <label for="activityEnd">End Date</label>
+      <input id="activityEnd" type="date" required>
+
+      <label for="activityDescription">GES Instruction / Notes</label>
+      <textarea id="activityDescription" rows="3"
+        placeholder="Enter the official GES instruction for this activity"></textarea>
+
+      <div class="button-row">
+        <button type="submit" class="btn primary">Save Activity</button>
+        <button type="button" id="cancelAcademicActivityBtn" class="btn secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <div>
+        <label for="activityFilterScope">Filter by scope</label>
+        <select id="activityFilterScope">
+          <option value="">All Activities</option>
+          <option value="Academic Year">Entire Academic Year</option>
+          <option value="Term 1">Term 1</option>
+          <option value="Term 2">Term 2</option>
+          <option value="Term 3">Term 3</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Academic Year</th>
+            <th>Scope</th>
+            <th>Activity</th>
+            <th>Dates</th>
+            <th>GES Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="academicActivitiesTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!--ANNOUNCEMENTS (ADMIN ONLY)-->
+<section class="page" id="announcements">
+  <div class="page-heading">
+    <div>
+      <h1>Teacher Announcements</h1>
+      <p>Send a notice to all teachers or to one assigned class.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <form id="announcementForm">
+      <input type="hidden" id="announcementId">
+
+      <label for="announcementAudience">Send To</label>
+      <select id="announcementAudience" required>
+        <option value="All Teachers">All Teachers</option>
+      </select>
+
+      <label for="announcementTitle">Announcement Title</label>
+      <input id="announcementTitle" required>
+
+      <label for="announcementMessage">Message</label>
+      <textarea id="announcementMessage" rows="4" required></textarea>
+
+      <div class="button-row">
+        <button type="submit" class="btn primary">Publish Announcement</button>
+        <button type="button" id="cancelAnnouncementBtn" class="btn secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Audience</th>
+            <th>Title</th>
+            <th>Message</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="announcementsTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!--SETTINGS-->
+<section class="page" id="changePasswordPage">
+  <div class="page-heading">
+    <div>
+      <h1>Change Password</h1>
+      <p>Replace the password issued by your engineer.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <form id="changePasswordForm">
+      <label for="currentPassword">Current Password</label>
+      <input id="currentPassword" type="password" autocomplete="current-password" required>
+
+      <label for="newPassword">New Password (8+ characters)</label>
+      <input id="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+
+      <label for="confirmPassword">Confirm New Password</label>
+      <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+
+      <button type="submit" class="btn primary">Change Password</button>
+    </form>
+    <p id="changePasswordMessage"></p>
+  </div>
+</section>
+
+<section class="page" id="settings">
+  <div class="page-heading">
+    <div>
+      <h1>Settings</h1>
+      <p>Configure your school profile.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <form id="settingsForm">
+      <label for="schoolName">School Name</label>
+        <input id="schoolName" value="My School" required>
+        
+        <label for="academicYear">Academic Year</label>
+         <input 
+         id="academicYear"
+         type="text"
+         readonly
+          >
+            <h2>GES Three-Term Academic Calendar</h2>
+            <p>Set the official opening and closing dates for this academic year.</p>
+
+            <div class="filters">
+              <div>
+                <label for="term1Start">Term 1 Opening</label>
+                <input id="term1Start" type="date">
+              </div>
+              <div>
+                <label for="term1End">Term 1 Closing</label>
+                <input id="term1End" type="date">
+              </div>
+            </div>
+
+            <div class="filters">
+              <div>
+                <label for="term2Start">Term 2 Opening</label>
+                <input id="term2Start" type="date">
+              </div>
+              <div>
+                <label for="term2End">Term 2 Closing</label>
+                <input id="term2End" type="date">
+              </div>
+            </div>
+
+            <div class="filters">
+              <div>
+                <label for="term3Start">Term 3 Opening</label>
+                <input id="term3Start" type="date">
+              </div>
+              <div>
+                <label for="term3End">Term 3 Closing</label>
+                <input id="term3End" type="date">
+              </div>
+            </div>
+
+          <button type="submit" class="btn primary">Save Settings</button>
+    </form>
+    <p id="settingsMessage"></p>
+  </div>
+</section>
+
+</main>
+</div>
+
+
+<footer class="footer">
+<span id="footerYear">@ 2025</span>
+<span id="footerSchoolName">CHRIS X TECH SOLUTION</span>
+</footer>
+</div>
+
+</body>
+</html>

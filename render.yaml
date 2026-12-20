@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: chris-x-school-attendance
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    preDeployCommand: flask --app backend.backend.app db upgrade
+    startCommand: gunicorn backend.backend.app:app
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chris-x-school-attendance-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: true
+      - key: CSRF_COOKIE_SECURE
+        value: true
+      - key: PYTHON_VERSION
+        value: 3.12.7
+
+databases:
+  - name: chris-x-school-attendance-db
+    databaseName: chrisx_attendance
+    user: chrisx
+    plan: free
